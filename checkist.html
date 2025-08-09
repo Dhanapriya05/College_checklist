@@ -1,0 +1,372 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Checklist</title>
+    <!-- Importing new collage-style fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom CSS for the collage/scrapbook theme */
+        :root {
+            --primary-blue: #1a73e8;
+            --secondary-blue: #4285f4;
+            --background-paper: #e8d5b7; /* A warm, paper-like color */
+            --card-paper: #ffffff;
+            --note-paper: #fefce8; /* Light yellow, like a sticky note */
+            --text-color-dark: #212121;
+            --subtle-gray: #e0e0e0;
+            --highlight-pink: #f48fb1;
+            --highlight-green: #c5e1a5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-paper);
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Cdefs%3E%3Cpattern id="p" width="100" height="100" patternUnits="userSpaceOnUse"%3E%3Cpath d="M-1 15l2-1m-2-2l1-1m-1-1l1-2m-1-1l-2-1m2-1l2-2" stroke="%23d0c3a8" stroke-width="1.5" opacity=".6" fill="none" transform="rotate(35 50 50)"/%3E%3C/pattern%3E%3C/defs%3E%3Crect fill="%23e8d5b7" width="100" height="100"/%3E%3Crect fill="url(%23p)" width="100" height="100"/%3E%3C/svg%3E');
+            color: var(--text-color-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Main scrapbook container */
+        .collage-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: relative;
+        }
+        
+        h1, h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .card {
+            background-color: var(--note-paper);
+            border: 2px solid var(--text-color-dark);
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            transform: rotate(calc((var(--rotation) - 0.5) * 5deg)); /* Random slight rotation */
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .note-card {
+            background-color: var(--note-paper);
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+            border: 1px dashed var(--text-color-dark);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+            transform: rotate(calc((var(--rotation) - 0.5) * 5deg)); /* Random slight rotation */
+        }
+        
+        .note-card p {
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .task-item.checked p, .routine-task-item.checked p {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group input {
+            border: 2px solid var(--text-color-dark);
+            background-color: var(--card-paper);
+            transition: all 0.3s ease;
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.2);
+        }
+        
+        .btn-style {
+            background-color: var(--highlight-pink);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px; /* Pill shape */
+            transition: all 0.2s ease-in-out;
+            font-weight: 600;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 1px;
+            border: none;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .btn-style:hover:not(:disabled) {
+            background-color: #e57373;
+            transform: scale(1.1);
+        }
+        .btn-style:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            background-color: var(--subtle-gray);
+        }
+        
+        .congratulations-burst {
+            position: absolute;
+            right: 0;
+            font-size: 2rem;
+            animation: burstAnimation 1s ease-out forwards;
+        }
+
+        @keyframes burstAnimation {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="collage-container">
+        <!-- My College Checklist Card -->
+        <div class="card p-8 rounded-xl shadow-2xl flex flex-col items-center">
+            <h1 class="text-4xl font-extrabold mb-2 text-gray-800 tracking-wide">My College Checklist</h1>
+            <p class="text-gray-600 font-bold font-caveat text-xl mb-4">Stay on top of your routine and tasks.</p>
+            
+            <!-- Controls Section -->
+            <div class="w-full flex items-center justify-between space-x-2 mb-6">
+                <input id="new-task-input" type="text" placeholder="Jot down a new task..." 
+                       class="flex-grow p-4 rounded-xl text-gray-800 font-medium focus:ring-2 focus:ring-primary-blue">
+                <button id="add-task-btn" class="btn-style">Add Task</button>
+            </div>
+            
+            <!-- Checklists Layout -->
+            <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Routine Works Section -->
+                <div>
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">Routine Works</h2>
+                    <div id="routine-tasks" class="space-y-3">
+                        <!-- Hardcoded routine tasks -->
+                        <div class="routine-task-item flex items-center justify-between space-x-4 relative">
+                            <p class="font-caveat font-bold text-lg">Attend lecture at 9 AM</p>
+                            <button class="btn-done btn-style">Done</button>
+                        </div>
+                        <div class="routine-task-item flex items-center justify-between space-x-4 relative">
+                            <p class="font-caveat font-bold text-lg">Finish assignment by lunch</p>
+                            <button class="btn-done btn-style">Done</button>
+                        </div>
+                        <div class="routine-task-item flex items-center justify-between space-x-4 relative">
+                            <p class="font-caveat font-bold text-lg">Go to the library</p>
+                            <button class="btn-done btn-style">Done</button>
+                        </div>
+                        <div class="routine-task-item flex items-center justify-between space-x-4 relative">
+                            <p class="font-caveat font-bold text-lg">Study for 2 hours</p>
+                            <button class="btn-done btn-style">Done</button>
+                        </div>
+                        <div class="routine-task-item flex items-center justify-between space-x-4 relative">
+                            <p class="font-caveat font-bold text-lg">Review notes from the day</p>
+                            <button class="btn-done btn-style">Done</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Ratio Bot -->
+                    <div class="text-center mt-6">
+                        <p class="text-xl text-gray-600 font-medium font-inter">Routine Progress:</p>
+                        <div id="ratio-bot" class="ratio-bot mt-2">0/5</div>
+                    </div>
+                </div>
+
+                <!-- My Other Tasks Section -->
+                <div>
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">My Other Tasks</h2>
+                    <div id="task-list" class="space-y-3">
+                        <!-- Dynamic tasks will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buttons at the bottom -->
+        <div class="w-full flex justify-center space-x-4 mt-6">
+            <button id="clear-all-btn" class="btn-style">Clear All</button>
+            <button id="uncheck-all-btn" class="btn-style">Uncheck All</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const newTaskInput = document.getElementById('new-task-input');
+            const addTaskBtn = document.getElementById('add-task-btn');
+            const taskList = document.getElementById('task-list');
+            const routineTasksContainer = document.getElementById('routine-tasks');
+            const ratioBot = document.getElementById('ratio-bot');
+            const clearAllBtn = document.getElementById('clear-all-btn');
+            const uncheckAllBtn = document.getElementById('uncheck-all-btn');
+
+            // --- Local Storage Management ---
+            // Function to save tasks to local storage
+            const saveTasks = () => {
+                const tasks = [];
+                taskList.querySelectorAll('.task-item').forEach(item => {
+                    tasks.push({
+                        text: item.querySelector('p').textContent,
+                        checked: item.classList.contains('checked')
+                    });
+                });
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            };
+
+            // Function to load tasks from local storage
+            const loadTasks = () => {
+                const tasks = JSON.parse(localStorage.getItem('tasks'));
+                if (tasks) {
+                    tasks.forEach(task => {
+                        createTaskElement(task.text, task.checked);
+                    });
+                }
+            };
+            
+            // --- Helper Functions ---
+            // Function to update the ratio bot display
+            const updateRatioBot = () => {
+                const totalRoutineTasks = 5;
+                const checkedRoutineTasks = routineTasksContainer.querySelectorAll('.routine-task-item.checked').length;
+                ratioBot.textContent = `${checkedRoutineTasks}/${totalRoutineTasks}`;
+            };
+
+            // Function to show a temporary congratulations burst
+            const showCongratulationsBurst = (parentElement) => {
+                const burst = document.createElement('span');
+                burst.textContent = '🎉';
+                burst.className = 'congratulations-burst';
+                parentElement.appendChild(burst);
+                setTimeout(() => {
+                    burst.remove();
+                }, 1000);
+            };
+
+            // Function to create a new task element for the dynamic list
+            const createTaskElement = (taskText, isChecked = false) => {
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item flex items-center justify-between space-x-4 relative`;
+                
+                const taskParagraph = document.createElement('p');
+                taskParagraph.className = 'flex-grow font-caveat font-bold text-lg';
+                taskParagraph.textContent = taskText;
+                
+                const doneButton = document.createElement('button');
+                doneButton.className = 'btn-done btn-style';
+                doneButton.textContent = 'Done';
+                
+                taskItem.appendChild(taskParagraph);
+                taskItem.appendChild(doneButton);
+                
+                if (isChecked) {
+                    taskItem.classList.add('checked');
+                    doneButton.disabled = true;
+                }
+                
+                taskList.appendChild(taskItem);
+                
+                // Add a small animation for the new item
+                setTimeout(() => {
+                    taskItem.style.animation = 'fadeIn 0.5s ease-out';
+                }, 10);
+            };
+
+            // --- Event Listeners ---
+            // Add task button click
+            addTaskBtn.addEventListener('click', () => {
+                const taskText = newTaskInput.value.trim();
+                if (taskText !== '') {
+                    createTaskElement(taskText);
+                    saveTasks();
+                    newTaskInput.value = '';
+                }
+            });
+
+            // Add task with Enter key press
+            newTaskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTaskBtn.click();
+                }
+            });
+
+            // Clear All button click
+            clearAllBtn.addEventListener('click', () => {
+                taskList.innerHTML = '';
+                localStorage.removeItem('tasks');
+            });
+
+            // Uncheck All button click
+            uncheckAllBtn.addEventListener('click', () => {
+                // Reset all dynamic tasks
+                const allDynamicItems = taskList.querySelectorAll('.task-item');
+                allDynamicItems.forEach(item => {
+                    item.classList.remove('checked');
+                    const doneButton = item.querySelector('.btn-done');
+                    if (doneButton) {
+                        doneButton.disabled = false;
+                    }
+                });
+
+                // Reset all routine tasks
+                const allRoutineItems = routineTasksContainer.querySelectorAll('.routine-task-item');
+                allRoutineItems.forEach(item => {
+                    item.classList.remove('checked');
+                    const doneButton = item.querySelector('.btn-done');
+                    if (doneButton) {
+                        doneButton.disabled = false;
+                    }
+                });
+                
+                updateRatioBot();
+                saveTasks();
+            });
+
+            // Event listener for routine tasks "Done" button clicks
+            routineTasksContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-done')) {
+                    const doneButton = e.target;
+                    const taskItem = doneButton.closest('.routine-task-item');
+                    if (taskItem) {
+                        taskItem.classList.add('checked');
+                        doneButton.disabled = true;
+                        updateRatioBot();
+                        showCongratulationsBurst(taskItem);
+                    }
+                }
+            });
+            
+            // Event listener for dynamic tasks "Done" button clicks
+            taskList.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-done')) {
+                    const doneButton = e.target;
+                    const taskItem = doneButton.closest('.task-item');
+                    if (taskItem) {
+                        taskItem.classList.add('checked');
+                        doneButton.disabled = true;
+                        showCongratulationsBurst(taskItem);
+                        saveTasks();
+                    }
+                }
+            });
+
+            // --- Initial Load ---
+            loadTasks();
+            updateRatioBot();
+        });
+    </script>
+</body>
+</html>
